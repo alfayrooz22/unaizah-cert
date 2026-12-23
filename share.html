@@ -36,7 +36,9 @@ button.link{background:none;color:#2B2A5E;text-decoration:underline;font-size:17
 <label for="ins">تعليمات مشروعك</label><textarea id="ins" maxlength="800" rows="5" required placeholder="الصق التعليمات التي كتبتها في مشروعك"></textarea>
 <p class="note rt">حتى ٨٠٠ حرف. إن زادت فالصق أهمها. والتعليمات العامة لا تتجاوز نصف درجة البند.</p>
 <label for="askd">أهم طلب كتبته، وما الذي عدّلته بعده؟</label><textarea id="askd" maxlength="400" rows="3" required placeholder="بإيجاز"></textarea>
-<p class="note rt">على هاتين الخانتين ٣٠ درجة، فاكتبهما بأسلوبك.</p>
+<p class="note rt">على هاتين الخانتين ٢٥ درجة، فاكتبهما بأسلوبك.</p>
+<label for="add">ما الذي أضفته من عندك؟ (اختياري)</label><textarea id="add" maxlength="200" rows="2" placeholder="فكرة أو لمسة لم تُطلب منك"></textarea>
+<p class="note rt">للإبداع ١٠ درجات.</p>
 <label>عملك</label><div class="seg"><button type="button" id="mt" aria-pressed="true">ألصق النص</button><button type="button" id="mf" aria-pressed="false">أرفع ملفًا</button></div>
 <div id="bt"><textarea id="txt" maxlength="40000" rows="7" aria-label="نص العمل" placeholder="انسخ العمل كاملًا من محادثة Claude، والصقه هنا"></textarea><p class="note rt">الأسهل لمن معه جوال فقط. ولا تفقد درجة بسبب اختيارك.</p></div>
 <div id="bf" hidden><input id="file" type="file" aria-label="ملف العمل" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><p class="note rt">PDF أو Word، حتى ١٠ ميجابايت.</p></div>
@@ -78,7 +80,7 @@ $('uf').addEventListener('submit',function(e){e.preventDefault();say('umsg');
  if(!f){say('umsg','أرفق ملف العمل.');return}
  if(!/\.(pdf|docx?)$/i.test(fname)){say('umsg','الملف المقبول: PDF أو Word.');return}
  if(f.size>10*1024*1024){say('umsg','حجم الملف أكبر من ١٠ ميجابايت.');return}
- var info='https://info.invalid/?track='+v('track',10)+'&email='+v('em',80)+'&spec='+v('spec',40);
+ var info='https://info.invalid/?track='+v('track',10)+'&email='+v('em',80)+'&spec='+v('spec',40)+'&add='+v('add',200);
  var fail=function(t){busy(false,'send','تسليم العمل');say('umsg',t)};
  busy(true,'send','تسليم العمل','جارٍ التسليم…');
  var rd=new FileReader();rd.onerror=function(){fail('تعذّرت قراءة الملف.')};
