@@ -33,8 +33,10 @@ button.link{background:none;color:#2B2A5E;text-decoration:underline;font-size:17
 <label for="spec">التخصص أو العمل</label><input id="spec" maxlength="40" required placeholder="مثال: رياضيات، أو وكيل">
 <label for="em">البريد الإلكتروني</label><input id="em" class="ltr" type="email" inputmode="email" autocomplete="email" maxlength="80" required placeholder="name@example.com">
 <p class="note rt">يصلك عليه تقييم عملك وملاحظاته.</p>
-<label for="askd">ما الذي طلبته من Claude؟</label><textarea id="askd" maxlength="220" rows="3" required placeholder="بإيجاز: ماذا طلبت؟ وماذا عدّلت بعد الرد الأول؟"></textarea>
-<p class="note rt">عليه جزء من الدرجة (توظيف ما تعلمته).</p>
+<label for="ins">تعليمات مشروعك</label><textarea id="ins" maxlength="800" rows="5" required placeholder="الصق التعليمات التي كتبتها في مشروعك"></textarea>
+<p class="note rt">حتى ٨٠٠ حرف. إن زادت فالصق أهمها. والتعليمات العامة لا تتجاوز نصف درجة البند.</p>
+<label for="askd">أهم طلب كتبته، وما الذي عدّلته بعده؟</label><textarea id="askd" maxlength="400" rows="3" required placeholder="بإيجاز"></textarea>
+<p class="note rt">على هاتين الخانتين ٣٠ درجة، فاكتبهما بأسلوبك.</p>
 <label for="file">ملف العمل (PDF أو Word، حتى ١٠ ميجابايت)</label><input id="file" type="file" accept=".pdf,.doc,.docx" required>
 <label class="ck"><input id="ok" type="checkbox" required><span>أوافق على تقييم عملي باستخدام Claude، وظهور اسمي في السحب أمام الزملاء.</span></label>
 <button id="send">تسليم العمل</button><p id="umsg" class="msg" role="alert"></p></form></section>
@@ -55,12 +57,14 @@ $('uf').addEventListener('submit',function(e){e.preventDefault();say('umsg');
  if(!f){say('umsg','أرفق ملف العمل.');return}
  if(!/\.(pdf|docx?)$/i.test(f.name)){say('umsg','الملف المقبول: PDF أو Word.');return}
  if(f.size>10*1024*1024){say('umsg','حجم الملف أكبر من ١٠ ميجابايت.');return}
- var info='https://info.invalid/?track='+v('track',10)+'&email='+v('em',80)+'&spec='+v('spec',40)+'&ask='+v('askd',220);
+ var info='https://info.invalid/?track='+v('track',10)+'&email='+v('em',80)+'&spec='+v('spec',40);
  var fail=function(t){busy(false,'send','تسليم العمل');say('umsg',t)};
  busy(true,'send','تسليم العمل','جارٍ التسليم…');
  var rd=new FileReader();rd.onerror=function(){fail('تعذّرت قراءة الملف.')};
  rd.onload=function(){var data=String(rd.result).split(',')[1];
-  call('submitGuide',[phone,info,'','']).then(function(r){if(!r||!r.ok){fail(r?r.msg:lost);return}
+  var t=v('ins',800),L=[info,'https://info.invalid/?ask='+v('askd',400)];for(var i=0;i<t.length;i+=440)L.push('https://info.invalid/?ins'+(i/440+1)+'='+t.slice(i,i+440));
+  var next=function(){return L.length?call('submitGuide',[phone,L.shift(),'','']).then(function(r){return r&&r.ok?next():r}):Promise.resolve({ok:true})};
+  next().then(function(r){if(!r||!r.ok){fail(r?r.msg:lost);return}
    return call('submitGuide',[phone,'',f.name,data]).then(function(q){if(!q||!q.ok){fail(q?q.msg:lost);return}
     busy(false,'send','تسليم العمل');$('uf').reset();$('bye').textContent='الأستاذ '+who;show('done')})}).catch(function(){fail(lost)})};
  rd.readAsDataURL(f)});
